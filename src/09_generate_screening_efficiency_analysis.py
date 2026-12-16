@@ -1,7 +1,15 @@
 from pathlib import Path
+import os
+
+os.environ.setdefault("MPLCONFIGDIR", str(Path("outputs/.matplotlib")))
+
 import numpy as np
 import pandas as pd
+import matplotlib
+
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
 
 
 RANKINGS_DIR = Path("outputs/rankings")
@@ -14,6 +22,7 @@ RECOVERY_DEPTH_TABLE = TABLE_DIR / "table_recovery_depth.csv"
 
 CUMULATIVE_FIGURE = FIGURE_DIR / "cumulative_relevant_retrieval.png"
 ENRICHMENT_FIGURE = FIGURE_DIR / "enrichment_at_k.png"
+AP_RANK90_FIGURE = FIGURE_DIR / "ap_rank90_tradeoff"
 
 
 METHOD_FILES = {
@@ -42,6 +51,55 @@ METHOD_LABELS = {
     "specter_hybrid": "SPECTER-hybrid",
     "tar_tfidf_logreg": "TAR TF-IDF+LogReg",
     "tar_augmented_extratrees": "TAR-Augmented ExtraTrees",
+}
+
+METHOD_GROUPS = {
+    "keyword": "Standalone retrieval",
+    "tfidf": "Standalone retrieval",
+    "bm25": "Standalone retrieval",
+    "minilm": "Standalone retrieval",
+    "pubmedbert": "Standalone retrieval",
+    "specter": "Standalone retrieval",
+    "specter_hybrid": "Manual hybrid",
+    "tar_tfidf_logreg": "Supervised TAR",
+    "tar_augmented_extratrees": "TAR-augmented",
+}
+
+GROUP_STYLE = {
+    "Learned reranker": "#1f77b4",
+    "Manual hybrid": "#ff7f0e",
+    "Standalone retrieval": "#7f7f7f",
+    "Supervised TAR": "#8c564b",
+    "TAR-augmented": "#e377c2",
+}
+
+TRADEOFF_GROUP_LABELS = {
+    "keyword": "Standalone retrieval",
+    "tfidf": "Standalone retrieval",
+    "bm25": "Standalone retrieval",
+    "minilm": "Learned reranker",
+    "pubmedbert": "Learned reranker",
+    "specter": "Learned reranker",
+    "specter_hybrid": "Manual hybrid",
+    "tar_tfidf_logreg": "Supervised TAR",
+    "tar_augmented_extratrees": "TAR-augmented",
+}
+
+TRADEOFF_LABEL_OFFSETS = {
+    "keyword": (8, 1),
+    "tfidf": (0, 8),
+    "bm25": (0, -10),
+    "minilm": (8, 1),
+    "pubmedbert": (8, 7),
+    "specter": (8, 1),
+    "specter_hybrid": (8, -9),
+    "tar_tfidf_logreg": (8, -10),
+    "tar_augmented_extratrees": (8, 7),
+}
+
+TRADEOFF_LABEL_ALIGN = {
+    "tfidf": {"ha": "center", "va": "bottom"},
+    "bm25": {"ha": "center", "va": "top"},
 }
 
 
@@ -253,6 +311,111 @@ def plot_enrichment_at_k(full_efficiency_table):
     print(f"Saved: {ENRICHMENT_FIGURE}")
 
 
+def plot_ap_rank90_tradeoff(recovery_depth):
+    """Plot ranking quality against 90%-recall screening workload."""
+    metrics_path = TABLE_DIR / "table_ranking_metrics.csv"
+    if not metrics_path.exists():
+        print(f"Skipping AP/Rank@90 trade-off plot. Missing: {metrics_path}")
+        return
+
+    metrics = pd.read_csv(metrics_path)
+    plot_df = recovery_depth.merge(
+        metrics[["method", "average_precision"]],
+        left_on="method_label",
+        right_on="method",
+        how="left",
+        suffixes=("", "_metrics"),
+    )
+    plot_df["average_precision"] = plot_df["average_precision"].astype(float)
+
+    fig, ax = plt.subplots(figsize=(7.0, 4.6))
+
+    for _, row in plot_df.iterrows():
+        method = row["method"]
+        label = row["method_label"]
+        rank90 = row["rank_for_90_recall"]
+        ap = row["average_precision"]
+        group = TRADEOFF_GROUP_LABELS.get(method, METHOD_GROUPS.get(method, "Standalone retrieval"))
+        color = GROUP_STYLE[group]
+
+        ax.scatter(
+            rank90,
+            ap,
+            s=92,
+            color=color,
+            edgecolor="white",
+            linewidth=0.8,
+            alpha=0.92,
+            zorder=3,
+        )
+
+        offset = TRADEOFF_LABEL_OFFSETS.get(method, (8, 0))
+        align = TRADEOFF_LABEL_ALIGN.get(method, {"ha": "left", "va": "center"})
+        ax.annotate(
+            label,
+            xy=(rank90, ap),
+            xytext=offset,
+            textcoords="offset points",
+            ha=align["ha"],
+            va=align["va"],
+            fontsize=7.4,
+            color="#303030",
+            zorder=4,
+            clip_on=False,
+        )
+
+    ax.set_title("Trade-off between ranking quality and screening workload", loc="left")
+    ax.set_xlabel("Records screened to reach 90% recall (lower is better)")
+    ax.set_ylabel("Average precision (higher is better)")
+    ax.set_xlim(1040, 190)
+    ax.set_ylim(0.19, 0.71)
+    ax.grid(True, color="#DADCE0", linewidth=0.8, alpha=0.75)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+
+    legend_handles = [
+        Line2D(
+            [0],
+            [0],
+            marker="o",
+            linestyle="",
+            markersize=8,
+            markerfacecolor=GROUP_STYLE[group],
+            markeredgecolor="white",
+            label=group,
+        )
+        for group in [
+            "Learned reranker",
+            "Manual hybrid",
+            "Standalone retrieval",
+            "Supervised TAR",
+            "TAR-augmented",
+        ]
+    ]
+    legend = ax.legend(
+        handles=legend_handles,
+        loc="lower right",
+        title="Legend",
+        fontsize=7.5,
+        title_fontsize=8.0,
+        frameon=True,
+        facecolor="white",
+        edgecolor="#BDBDBD",
+        framealpha=1.0,
+        borderpad=0.6,
+        labelspacing=0.35,
+        handletextpad=0.6,
+    )
+    legend.get_frame().set_linewidth(0.8)
+    fig.tight_layout()
+
+    for ext in ("png", "pdf"):
+        path = AP_RANK90_FIGURE.with_suffix(f".{ext}")
+        fig.savefig(path, dpi=600 if ext == "png" else None, bbox_inches="tight")
+        print(f"Saved: {path}")
+    plt.close(fig)
+
+
 def main():
     TABLE_DIR.mkdir(parents=True, exist_ok=True)
     FIGURE_DIR.mkdir(parents=True, exist_ok=True)
@@ -278,6 +441,7 @@ def main():
 
     plot_cumulative_retrieval(rankings)
     plot_enrichment_at_k(full_efficiency)
+    plot_ap_rank90_tradeoff(recovery_depth)
 
 
 if __name__ == "__main__":
