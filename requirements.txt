@@ -1,0 +1,13 @@
+# Versions used for the SIGIR 2027 revision runs (Python 3.14.11, macOS arm64).
+matplotlib==3.10.9
+numpy==2.4.6
+pandas==3.0.3
+rank-bm25==0.2.2
+scikit-learn==1.9.0
+scipy==1.17.1
+sentence-transformers==5.5.1
+shap==0.52.0
+torch==2.12.0
+tqdm==4.68.1
+transformers==5.10.2
+# Optional: only src/07b_seaborn_variant.py needs seaborn (not installed for these runs).

@@ -1,0 +1,25 @@
+{
+  "command": "src/05i_cal_simulation.py --out-dir outputs/sigir2027/cal_v1",
+  "args": {
+    "input": "outputs/ranking_scores.csv",
+    "out_dir": "outputs/sigir2027/cal_v1",
+    "batches": [
+      25,
+      50,
+      100
+    ],
+    "seeds": 10,
+    "start_col": "specter_hybrid_score"
+  },
+  "label_free_features": [
+    "keyword_score",
+    "tfidf_score",
+    "bm25_score",
+    "minilm_score",
+    "pubmedbert_score",
+    "specter_score",
+    "specter_proposal_similarity",
+    "specter_hybrid_score"
+  ],
+  "runtime_s": 174.0
+}

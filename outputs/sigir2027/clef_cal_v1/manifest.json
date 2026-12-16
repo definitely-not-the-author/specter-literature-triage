@@ -1,0 +1,32 @@
+{
+  "command": "src/06f_clef_cal.py --out-dir outputs/sigir2027/clef_cal_v1",
+  "args": {
+    "input": "outputs/public_benchmark/clef_tar_ranking_scores_with_oof.csv",
+    "out_dir": "outputs/sigir2027/clef_cal_v1",
+    "workers": 6,
+    "seed": 0,
+    "topics": null
+  },
+  "topics": [
+    "CD010409",
+    "CD008643",
+    "CD009593",
+    "CD011548",
+    "CD011975",
+    "CD011984",
+    "CD009591",
+    "CD008686",
+    "CD009323",
+    "CD010438",
+    "CD008054",
+    "CD007394",
+    "CD011134",
+    "CD009020",
+    "CD010632",
+    "CD007427",
+    "CD008691",
+    "CD009944",
+    "CD010771"
+  ],
+  "runtime_s": 14.4
+}

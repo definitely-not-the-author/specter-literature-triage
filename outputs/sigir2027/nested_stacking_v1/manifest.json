@@ -1,0 +1,68 @@
+{
+  "command": "src/05h_nested_stacking.py --repeats 10 --out-dir outputs/sigir2027/nested_stacking_v1",
+  "src_dirty": true,
+  "args": {
+    "input": "outputs/ranking_scores.csv",
+    "global_tar": "outputs/ranking_scores_with_tar_baseline.csv",
+    "out_dir": "outputs/sigir2027/nested_stacking_v1",
+    "repeats": 10,
+    "base_seed": 42,
+    "modes": [
+      "global",
+      "nested"
+    ],
+    "no_select": false
+  },
+  "inputs": {
+    "outputs/ranking_scores.csv": "cf96c101042696aaf92e27c19ccd0238abf816386427fb2efb2bcdcfbef73f28",
+    "outputs/ranking_scores_with_tar_baseline.csv": "2634585dd613f5e223d80e20f5e19f92827366e0c64c11d3b02ed43e2a43e1b9"
+  },
+  "python": "3.14.11",
+  "sklearn": "1.9.0",
+  "numpy": "2.4.6",
+  "pandas": "3.0.3",
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "runtime_s": 1191.3,
+  "feature_sets": {
+    "tar_only": [
+      "tar_tfidf_logreg_score"
+    ],
+    "tar_lexical": [
+      "tar_tfidf_logreg_score",
+      "keyword_score",
+      "tfidf_score",
+      "bm25_score"
+    ],
+    "tar_lexical_semantic": [
+      "tar_tfidf_logreg_score",
+      "keyword_score",
+      "tfidf_score",
+      "bm25_score",
+      "minilm_score",
+      "pubmedbert_score",
+      "specter_score",
+      "specter_rq_similarity",
+      "specter_proposal_similarity",
+      "specter_hybrid_score"
+    ],
+    "tar_lexical_semantic_minus_specter": [
+      "tar_tfidf_logreg_score",
+      "keyword_score",
+      "tfidf_score",
+      "bm25_score",
+      "minilm_score",
+      "pubmedbert_score"
+    ],
+    "lexical_semantic_no_tar": [
+      "keyword_score",
+      "tfidf_score",
+      "bm25_score",
+      "minilm_score",
+      "pubmedbert_score",
+      "specter_score",
+      "specter_rq_similarity",
+      "specter_proposal_similarity",
+      "specter_hybrid_score"
+    ]
+  }
+}

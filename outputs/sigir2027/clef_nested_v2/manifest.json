@@ -1,0 +1,59 @@
+{
+  "command": "src/06e_clef_nested_stacking.py --repeats 3 --out-dir outputs/sigir2027/clef_nested_v2",
+  "args": {
+    "input": "outputs/public_benchmark/clef_tar_ranking_scores_with_oof.csv",
+    "out_dir": "outputs/sigir2027/clef_nested_v2",
+    "repeats": 3,
+    "base_seed": 42,
+    "topics": null
+  },
+  "input_sha256": "61611236edca57c6aeecdffea3555a6857157ec7facbffe5489f1291ba350e7e",
+  "feature_sets": {
+    "tar_only": [
+      "tar_tfidf_logreg_score"
+    ],
+    "tar_lexical": [
+      "tar_tfidf_logreg_score",
+      "keyword_score",
+      "bm25_score",
+      "tfidf_score"
+    ],
+    "tar_lexical_semantic": [
+      "tar_tfidf_logreg_score",
+      "keyword_score",
+      "bm25_score",
+      "tfidf_score",
+      "minilm_score",
+      "specter_score",
+      "medcpt_score"
+    ],
+    "tar_lexical_semantic_minus_specter": [
+      "tar_tfidf_logreg_score",
+      "keyword_score",
+      "bm25_score",
+      "tfidf_score",
+      "minilm_score",
+      "medcpt_score"
+    ],
+    "lexical_semantic_no_tar": [
+      "keyword_score",
+      "bm25_score",
+      "tfidf_score",
+      "minilm_score",
+      "specter_score",
+      "medcpt_score"
+    ]
+  },
+  "skipped": [
+    {
+      "topic_id": "CD011549",
+      "n": 12700,
+      "positives": 1
+    }
+  ],
+  "dedup": {
+    "rows_before": 149671,
+    "rows_after": 149061
+  },
+  "runtime_s": 2731.8
+}
